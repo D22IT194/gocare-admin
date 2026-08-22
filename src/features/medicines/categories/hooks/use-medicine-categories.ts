@@ -1,80 +1,70 @@
 "use client";
 
-import {
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useCallback, useEffect, useState } from "react";
 
-import {
-  getMedicineCategories,
-} from "../services/medicine-category-service";
-
-const MEDICINE_CATEGORIES_QUERY_KEY = [
-  "medicine-categories",
-];
+import { getMedicineCategories } from "../services/medicine-category-service";
+import type { MedicineCategory } from "../models/medicine-category";
 
 export function useMedicineCategories() {
-  const queryClient = useQueryClient();
+  const [categories, setCategories] = useState<MedicineCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const query = useQuery({
-    queryKey: MEDICINE_CATEGORIES_QUERY_KEY,
+  useEffect(() => {
+    let mounted = true;
 
-    queryFn: async () => {
-      console.log(
-        "[Medicine Categories] Fetching...",
-      );
-
-      const result =
-        await getMedicineCategories();
-
-      console.log(
-        "[Medicine Categories] Service result:",
-        result,
-      );
-
-      // React Query MUST receive a value.
-      if (!result) {
-        return [];
-      }
-
-      if (!Array.isArray(result)) {
-        console.error(
-          "[Medicine Categories] Invalid result:",
-          result,
+    async function load() {
+      try {
+        const result = await getMedicineCategories();
+        if (!mounted) return;
+        setCategories(Array.isArray(result) ? result : []);
+        setError(null);
+      } catch (loadError) {
+        console.error("Failed to load medicine categories:", loadError);
+        if (!mounted) return;
+        setCategories([]);
+        setError(
+          loadError instanceof Error
+            ? loadError.message
+            : "Unable to load medicine categories.",
         );
-
-        return [];
+      } finally {
+        if (mounted) setLoading(false);
       }
+    }
 
-      return result;
-    },
+    void load();
 
-    initialData: [],
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
-    staleTime: 30_000,
-  });
-
-  async function refresh() {
-    await queryClient.invalidateQueries({
-      queryKey:
-        MEDICINE_CATEGORIES_QUERY_KEY,
-    });
-  }
+  const refresh = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      const result = await getMedicineCategories();
+      setCategories(Array.isArray(result) ? result : []);
+      setError(null);
+    } catch (refreshError) {
+      console.error("Failed to refresh medicine categories:", refreshError);
+      setError(
+        refreshError instanceof Error
+          ? refreshError.message
+          : "Unable to refresh medicine categories.",
+      );
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, []);
 
   return {
-    categories: query.data ?? [],
-
-    loading: query.isLoading,
-
-    error:
-      query.error instanceof Error
-        ? query.error.message
-        : null,
-
+    categories,
+    loading,
+    error,
     refresh,
-
-    refetch: query.refetch,
-
-    isRefreshing: query.isFetching && !query.isLoading,
+    refetch: refresh,
+    isRefreshing,
   };
 }

@@ -19,6 +19,7 @@ import {
   unsponsorDoctor,
   verifyDoctor,
 } from '../services/doctor-service';
+import { toast } from 'sonner';
 
 import type {
   Doctor,
@@ -91,7 +92,7 @@ export function useDoctors() {
     active,
     setActiveState,
   ] = useState<
-    boolean | undefined
+    boolean | string | undefined
   >(undefined);
 
   // ==========================================================
@@ -310,6 +311,7 @@ export function useDoctors() {
       (
         value:
           | boolean
+          | string
           | undefined,
       ) => {
         setActiveState(value);
@@ -455,10 +457,12 @@ export function useDoctors() {
             await deactivateDoctor(
               doctor.id,
             );
+            toast.success("Doctor deactivated.");
           } else {
             await activateDoctor(
               doctor.id,
             );
+            toast.success("Doctor activated.");
           }
 
           await loadDoctors();
@@ -468,11 +472,12 @@ export function useDoctors() {
             error,
           );
 
-          setError(
+          const msg =
             error instanceof Error
               ? error.message
-              : 'Unable to update doctor status.',
-          );
+              : 'Unable to update doctor status.';
+          setError(msg);
+          toast.error(msg);
         } finally {
           setActionLoadingId(
             null,
@@ -506,10 +511,12 @@ export function useDoctors() {
             await unverifyDoctor(
               doctor.id,
             );
+            toast.success("Doctor unverified.");
           } else {
             await verifyDoctor(
               doctor.id,
             );
+            toast.success("Doctor marked as verified.");
           }
 
           await loadDoctors();
@@ -519,11 +526,12 @@ export function useDoctors() {
             error,
           );
 
-          setError(
+          const msg =
             error instanceof Error
               ? error.message
-              : 'Unable to update doctor verification.',
-          );
+              : 'Unable to update doctor verification.';
+          setError(msg);
+          toast.error(msg);
         } finally {
           setActionLoadingId(
             null,
@@ -557,10 +565,12 @@ export function useDoctors() {
             await unfeatureDoctor(
               doctor.id,
             );
+            toast.success("Doctor removed from featured.");
           } else {
             await featureDoctor(
               doctor.id,
             );
+            toast.success("Doctor marked as featured.");
           }
 
           await loadDoctors();
@@ -570,11 +580,12 @@ export function useDoctors() {
             error,
           );
 
-          setError(
+          const msg =
             error instanceof Error
               ? error.message
-              : 'Unable to update doctor featured status.',
-          );
+              : 'Unable to update doctor featured status.';
+          setError(msg);
+          toast.error(msg);
         } finally {
           setActionLoadingId(
             null,
@@ -657,6 +668,7 @@ export function useDoctors() {
             doctor.id,
           );
 
+          toast.success("Doctor deleted successfully.");
           await loadDoctors();
         } catch (error) {
           console.error(
@@ -664,6 +676,11 @@ export function useDoctors() {
             error,
           );
 
+          const msg =
+            error instanceof Error
+              ? error.message
+              : 'Unable to delete doctor.';
+          toast.error(msg);
           throw error;
         } finally {
           setActionLoadingId(

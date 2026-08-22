@@ -15,6 +15,8 @@ import {
   requireSuperAdmin,
 } from '@/lib/api/admin-auth';
 
+import { publishAutoNotification } from '@/lib/notifications/publish-auto-notification';
+
 import {
   deriveFacilityCounts,
   getHealthcareFacilityLiveCounts,
@@ -451,6 +453,23 @@ export async function GET(
           facilityTypeName === typeFilter
         );
       });
+    }
+
+    const activeRaw = searchParams.get('active')?.trim().toLowerCase() ?? '';
+    if (activeRaw === 'published') {
+      facilities = facilities.filter((fac) => {
+        if (fac.isActive === false) return false;
+        if (!fac.publishedAt) return true;
+        return new Date(String(fac.publishedAt)).getTime() <= Date.now();
+      });
+    } else if (activeRaw === 'scheduled') {
+      facilities = facilities.filter((fac) => {
+        if (fac.isActive === false) return false;
+        if (!fac.publishedAt) return false;
+        return new Date(String(fac.publishedAt)).getTime() > Date.now();
+      });
+    } else if (activeRaw === 'draft') {
+      facilities = facilities.filter((fac) => fac.isActive === false);
     }
 
     // ========================================================
@@ -970,8 +989,21 @@ export async function POST(
         body.isOpen24Hours ??
         false,
 
-      createdAt:
-        Timestamp.now(),
+      publishedAt: body.publishedAt
+        ? Timestamp.fromDate(
+            new Date(
+              body.publishedAt,
+            ),
+          )
+        : Timestamp.now(),
+
+      createdAt: body.publishedAt
+        ? Timestamp.fromDate(
+            new Date(
+              body.publishedAt,
+            ),
+          )
+        : Timestamp.now(),
 
       updatedAt:
         Timestamp.now(),
@@ -985,6 +1017,27 @@ export async function POST(
       await facilities.add(
         data,
       );
+
+    // ----------------------------------------------------------
+    // AUTO NOTIFY APP USERS
+    // ----------------------------------------------------------
+
+    void publishAutoNotification({
+      title: `New Healthcare Facility: ${body.name}`,
+      message: `${body.name} (${body.typeName || body.type}) in ${body.city} is now registered on GoCare.`,
+      type: 'hospital',
+      targetId: document.id,
+      imageUrl: body.coverImageUrl || body.logoUrl || null,
+      attachment: {
+        type: 'healthcare_facility',
+        id: document.id,
+        title: body.name,
+        subtitle: `${body.typeName || body.type} · ${body.city}`,
+        imageUrl: body.coverImageUrl || body.logoUrl || null,
+        actionText: 'View Facility',
+      },
+      isActive: true,
+    });
 
     // ========================================================
     // RESPONSE

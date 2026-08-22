@@ -1,34 +1,18 @@
-import {
-  CheckCircle2,
-  CircleOff,
-} from 'lucide-react';
+import { PublicationStatusBadge } from '@/components/common/publication-status-badge';
 
 type Props = {
   active: boolean;
+  publishedAt?: string | Date | null;
 };
 
 export function FacilityStatusBadge({
   active,
+  publishedAt,
 }: Props) {
-  if (active) {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-        <CheckCircle2
-          size={13}
-        />
-
-        Active
-      </span>
-    );
-  }
-
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
-      <CircleOff
-        size={13}
-      />
-
-      Inactive
-    </span>
+    <PublicationStatusBadge
+      isActive={active}
+      publishedAt={publishedAt}
+    />
   );
 }

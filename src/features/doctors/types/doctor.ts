@@ -154,7 +154,7 @@ export type GetDoctorsParams = {
 
   specialityId?: string;
 
-  active?: boolean;
+  active?: boolean | string;
 
   verified?: boolean;
 

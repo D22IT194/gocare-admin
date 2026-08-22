@@ -14,6 +14,7 @@ import {
 import {
   serializeFirestoreData,
 } from "@/lib/firebase/serialize-firestore";
+import { publishAutoNotification } from "@/lib/notifications/publish-auto-notification";
 
 const PAGE_SIZE = 20;
 
@@ -143,8 +144,24 @@ export async function GET(
       );
 
     // ========================================================
-    // LOCAL SEARCH
+    // STATUS FILTER (PUBLISHED, SCHEDULED, DRAFT)
     // ========================================================
+
+    if (active === "published") {
+      firstAid = firstAid.filter((item) => {
+        if (item.isActive === false) return false;
+        if (!item.publishedAt) return true;
+        return new Date(String(item.publishedAt)).getTime() <= Date.now();
+      });
+    } else if (active === "scheduled") {
+      firstAid = firstAid.filter((item) => {
+        if (item.isActive === false) return false;
+        if (!item.publishedAt) return false;
+        return new Date(String(item.publishedAt)).getTime() > Date.now();
+      });
+    } else if (active === "draft") {
+      firstAid = firstAid.filter((item) => item.isActive === false);
+    }
 
     if (search) {
       firstAid =
@@ -639,8 +656,13 @@ export async function POST(
       // TIMESTAMPS
       // ------------------------------------------------------
 
-      createdAt:
-        new Date(),
+      publishedAt: body.publishedAt
+        ? new Date(body.publishedAt)
+        : new Date(),
+
+      createdAt: body.publishedAt
+        ? new Date(body.publishedAt)
+        : new Date(),
 
       updatedAt:
         new Date(),
@@ -654,6 +676,27 @@ export async function POST(
         .add(
           firstAidData,
         );
+
+    // ----------------------------------------------------------
+    // AUTO NOTIFY APP USERS
+    // ----------------------------------------------------------
+
+    void publishAutoNotification({
+      title: `First Aid Guide: ${body.title}`,
+      message: body.description || `Learn step-by-step emergency first aid for ${body.title}.`,
+      type: 'firstAid',
+      targetId: document.id,
+      imageUrl: body.imageUrl || null,
+      attachment: {
+        type: 'first_aid',
+        id: document.id,
+        title: body.title,
+        subtitle: 'First Aid Guide',
+        imageUrl: body.imageUrl || null,
+        actionText: 'View Guide',
+      },
+      isActive: true,
+    });
 
     return NextResponse.json(
       {

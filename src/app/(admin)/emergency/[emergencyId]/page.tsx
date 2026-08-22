@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { toast } from "sonner";
 
 import { useDialog } from "@/components/providers/dialog-provider";

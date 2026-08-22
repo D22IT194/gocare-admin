@@ -24,7 +24,7 @@ type GetMedicinesApiResponse = {
 type GetMedicinesParams = {
   search?: string;
   categoryId?: string;
-  active?: boolean;
+  active?: boolean | string;
   featured?: boolean;
   page?: number;
 };
@@ -52,7 +52,7 @@ export async function getMedicines(
     );
   }
 
-  if (params?.active !== undefined) {
+  if (params?.active !== undefined && params?.active !== "") {
     searchParams.set(
       "active",
       String(params.active),

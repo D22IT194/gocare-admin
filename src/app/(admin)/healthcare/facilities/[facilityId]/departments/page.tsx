@@ -1,6 +1,7 @@
 'use client';
 
 import { TableSkeleton } from '@/components/common/skeleton';
+import Link from 'next/link';
 
 import {
   ArrowLeft,

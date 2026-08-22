@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2, Save } from "lucide-react";
 
 import { useDialog } from "@/components/providers/dialog-provider";
+import { toast } from "sonner";
 import { EquipmentImageUpload } from "@/features/medical-equipment/components/equipment-image-upload";
 
 import { emergencyCategorySchema } from "../schemas/emergency-category-schema";
@@ -86,20 +87,24 @@ export function EmergencyCategoryForm({ category }: Props) {
     try {
       if (category) {
         await updateEmergencyCategory(category.id, data);
+        toast.success("Emergency category updated successfully.");
       } else {
         await createEmergencyCategory(data);
+        toast.success("Emergency category created successfully.");
       }
 
       router.push("/emergency/categories");
       router.refresh();
     } catch (error) {
       console.error("Failed to save emergency category:", error);
+      const msg =
+        error instanceof Error
+          ? error.message
+          : "Unable to save category.";
+      toast.error(msg);
       await alert({
         title: "Unable to save category",
-        description:
-          error instanceof Error
-            ? error.message
-            : "Unable to save category.",
+        description: msg,
         variant: "danger",
       });
     }

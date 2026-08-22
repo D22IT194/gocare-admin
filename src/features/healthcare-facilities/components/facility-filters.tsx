@@ -157,7 +157,7 @@ export function FacilityFilters({
           ))}
         </select>
 
-        {/* ACTIVE */}
+        {/* ACTIVE / STATUS */}
 
         <select
           value={active}
@@ -168,17 +168,12 @@ export function FacilityFilters({
           }
           className="h-10 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
         >
-          <option value="">
-            All Status
-          </option>
-
-          <option value="true">
-            Active
-          </option>
-
-          <option value="false">
-            Inactive
-          </option>
+          <option value="">All statuses</option>
+          <option value="published">Published (Live)</option>
+          <option value="scheduled">Scheduled (Future)</option>
+          <option value="draft">Draft (Unpublished)</option>
+          <option value="true">Active</option>
+          <option value="false">Inactive</option>
         </select>
 
         {/* VERIFIED */}

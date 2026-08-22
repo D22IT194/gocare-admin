@@ -2,7 +2,38 @@
 
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 
+import { firebaseAuth } from "./auth";
 import { firebaseStorage } from "./storage";
+
+async function uploadViaServer(
+  file: File,
+  folder: string,
+): Promise<string> {
+  const user = firebaseAuth.currentUser;
+  if (!user) {
+    throw new Error("You are not authenticated.");
+  }
+
+  const idToken = await user.getIdToken();
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("folder", folder);
+
+  const res = await fetch("/api/admin/upload", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${idToken}`,
+    },
+    body: formData,
+  });
+
+  const json = await res.json();
+  if (!json?.success || !json?.url) {
+    throw new Error(json?.message ?? "Upload failed.");
+  }
+
+  return json.url;
+}
 
 export async function uploadVideo(file: File, folder: string) {
   if (!file) {
@@ -13,13 +44,22 @@ export async function uploadVideo(file: File, folder: string) {
     throw new Error("Only video files are allowed.");
   }
 
-  const extension =
-    file.name.split(".").pop()?.toLowerCase() ?? "mp4";
+  try {
+    const extension =
+      file.name.split(".").pop()?.toLowerCase() ?? "mp4";
 
-  const fileName = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
-  const storageRef = ref(firebaseStorage, `${folder}/${fileName}`);
+    const fileName = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
+    const storageRef = ref(firebaseStorage, `${folder}/${fileName}`);
 
-  await uploadBytes(storageRef, file);
+    await uploadBytes(storageRef, file);
 
-  return getDownloadURL(storageRef);
+    return await getDownloadURL(storageRef);
+  } catch (clientError) {
+    console.warn(
+      "Client-side video storage upload failed. Falling back to server-side admin upload...",
+      clientError,
+    );
+    return uploadViaServer(file, folder);
+  }
 }
+

@@ -637,6 +637,24 @@ export async function PATCH(
       }
     }
 
+    if (
+      Object.prototype.hasOwnProperty.call(
+        body,
+        'publishedAt',
+      )
+    ) {
+      updateData.publishedAt =
+        body.publishedAt
+          ? Timestamp.fromDate(
+              new Date(
+                String(
+                  body.publishedAt,
+                ),
+              ),
+            )
+          : null;
+    }
+
     // ========================================================
     // TIMESTAMP
     // ========================================================

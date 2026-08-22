@@ -20,6 +20,7 @@ import type {
 type Props = {
   search: string;
   category: string;
+  status: string;
 
   featured: boolean;
   sponsored: boolean;
@@ -29,6 +30,10 @@ type Props = {
   ) => void;
 
   onCategoryChange: (
+    value: string,
+  ) => void;
+
+  onStatusChange: (
     value: string,
   ) => void;
 
@@ -48,10 +53,12 @@ type Props = {
 export function BlogFilters({
   search,
   category,
+  status,
   featured,
   sponsored,
   onSearchChange,
   onCategoryChange,
+  onStatusChange,
   onFeaturedChange,
   onSponsoredChange,
   onRefresh,
@@ -130,12 +137,14 @@ export function BlogFilters({
   const hasFilters =
     search.length > 0 ||
     category.length > 0 ||
+    status.length > 0 ||
     featured ||
     sponsored;
 
   const clearFilters = () => {
     onSearchChange("");
     onCategoryChange("");
+    onStatusChange("");
     onFeaturedChange(false);
     onSponsoredChange(false);
   };
@@ -192,6 +201,23 @@ export function BlogFilters({
               </option>
             ),
           )}
+        </select>
+
+        {/* PUBLICATION STATUS */}
+
+        <select
+          value={status}
+          onChange={(event) =>
+            onStatusChange(
+              event.target.value,
+            )
+          }
+          className="h-10 min-w-[160px] rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        >
+          <option value="">All statuses</option>
+          <option value="published">Published (Live)</option>
+          <option value="scheduled">Scheduled (Future)</option>
+          <option value="draft">Draft (Unpublished)</option>
         </select>
 
         {/* FEATURED */}
@@ -274,9 +300,7 @@ export function BlogFilters({
       <div className="mt-3 flex items-center gap-2 text-xs text-slate-400">
         <Filter size={13} />
 
-        Filter blogs by search,
-        category, featured or sponsored
-        status.
+        Filter blogs by search, category, publication status (Published / Scheduled / Draft), featured or sponsored.
       </div>
     </div>
   );

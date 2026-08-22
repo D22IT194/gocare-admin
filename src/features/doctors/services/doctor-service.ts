@@ -53,7 +53,8 @@ export async function getDoctors(
   // ==========================================================
 
   if (
-    params.active !== undefined
+    params.active !== undefined &&
+    params.active !== ''
   ) {
     searchParams.set(
       'active',

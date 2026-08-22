@@ -103,7 +103,7 @@ export type GetMedicalEquipmentParams = {
 
   category?: string;
 
-  active?: boolean;
+  active?: boolean | string;
 
   featured?: boolean;
 

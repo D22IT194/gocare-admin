@@ -27,7 +27,9 @@ import {
 } from "@/features/first-aid/services/first-aid-service";
 
 import { useDialog } from "@/components/providers/dialog-provider";
+import { toast } from "sonner";
 import { StatusActionButton } from "@/components/common/status-action-button";
+import { PublicationStatusBadge } from "@/components/common/publication-status-badge";
 
 import type {
   FirstAid,
@@ -192,6 +194,7 @@ export default function FirstAidPage() {
         );
       }
 
+      toast.success(item.isActive ? "First aid guide deactivated." : "First aid guide activated.");
       await loadFirstAid();
     } catch (error) {
       console.error(
@@ -199,11 +202,12 @@ export default function FirstAidPage() {
         error,
       );
 
-      setError(
+      const msg =
         error instanceof Error
           ? error.message
-          : "Unable to update status.",
-      );
+          : "Unable to update status.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setActionLoadingId(
         null,
@@ -226,15 +230,18 @@ export default function FirstAidPage() {
     try {
       setActionLoadingId(item.id);
       await deleteFirstAid(item.id);
+      toast.success("First aid guide deleted successfully.");
       await loadFirstAid();
     } catch (deleteError) {
       console.error("Failed to delete first aid:", deleteError);
+      const msg =
+        deleteError instanceof Error
+          ? deleteError.message
+          : "Unable to delete first aid.";
+      toast.error(msg);
       await alert({
         title: "Unable to delete first aid",
-        description:
-          deleteError instanceof Error
-            ? deleteError.message
-            : "Unable to delete first aid.",
+        description: msg,
         variant: "danger",
       });
     } finally {
@@ -366,17 +373,12 @@ export default function FirstAidPage() {
               }}
               className="input bg-white"
             >
-              <option value="">
-                All status
-              </option>
-
-              <option value="true">
-                Active
-              </option>
-
-              <option value="false">
-                Inactive
-              </option>
+              <option value="">All statuses</option>
+              <option value="published">Published (Live)</option>
+              <option value="scheduled">Scheduled (Future)</option>
+              <option value="draft">Draft (Unpublished)</option>
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
             </select>
 
             <div className="flex items-center justify-between gap-3">
@@ -572,19 +574,10 @@ export default function FirstAidPage() {
                         {/* STATUS */}
 
                         <td className="px-5 py-4">
-
-                          <span
-                            className={
-                              item.isActive
-                                ? "inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"
-                                : "inline-flex rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700"
-                            }
-                          >
-                            {item.isActive
-                              ? "Active"
-                              : "Inactive"}
-                          </span>
-
+                          <PublicationStatusBadge
+                            isActive={item.isActive}
+                            publishedAt={item.publishedAt}
+                          />
                         </td>
 
                         {/* FEATURED */}

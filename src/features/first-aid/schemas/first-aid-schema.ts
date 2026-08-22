@@ -381,6 +381,12 @@ export const firstAidSchema =
       z
         .boolean()
         .default(false),
+
+    publishedAt:
+      z
+        .string()
+        .optional()
+        .or(z.literal("")),
   });
 
 // ============================================================

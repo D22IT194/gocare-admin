@@ -26,6 +26,7 @@ import {
 import { StatusActionButton } from "@/components/common/status-action-button";
 import { AdminPageSkeleton } from "@/components/common/skeleton";
 import { useDialog } from "@/components/providers/dialog-provider";
+import { toast } from "sonner";
 import {
   activateFirstAid,
   deactivateFirstAid,
@@ -97,17 +98,21 @@ export default function FirstAidDetailPage({ params }: Props) {
       setActionLoading(true);
       if (firstAid.isActive) {
         await deactivateFirstAid(firstAid.id);
+        toast.success("First aid guide deactivated.");
       } else {
         await activateFirstAid(firstAid.id);
+        toast.success("First aid guide activated.");
       }
       setFirstAid(await getFirstAid(firstAid.id));
     } catch (statusError) {
+      const msg =
+        statusError instanceof Error
+          ? statusError.message
+          : "Unable to update status.";
+      toast.error(msg);
       await alert({
         title: "Unable to update status",
-        description:
-          statusError instanceof Error
-            ? statusError.message
-            : "Unable to update status.",
+        description: msg,
         variant: "danger",
       });
     } finally {
@@ -134,14 +139,17 @@ export default function FirstAidDetailPage({ params }: Props) {
     try {
       setActionLoading(true);
       await deleteFirstAid(firstAid.id);
+      toast.success("First aid guide deleted successfully.");
       router.push("/first-aid");
     } catch (deleteError) {
+      const msg =
+        deleteError instanceof Error
+          ? deleteError.message
+          : "Unable to delete first aid.";
+      toast.error(msg);
       await alert({
         title: "Unable to delete first aid",
-        description:
-          deleteError instanceof Error
-            ? deleteError.message
-            : "Unable to delete first aid.",
+        description: msg,
         variant: "danger",
       });
     } finally {

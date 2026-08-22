@@ -134,7 +134,12 @@ export function FacilityTable({
                     Status
                   </p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                    <FacilityStatusBadge active={facility.isActive} />
+                    <FacilityStatusBadge
+                      active={facility.isActive}
+                      publishedAt={
+                        (facility as unknown as Record<string, unknown>)?.publishedAt as string
+                      }
+                    />
 
                     {facility.isVerified && (
                       <span className="inline-flex items-center gap-1 text-xs font-medium text-blue-600">

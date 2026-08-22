@@ -75,14 +75,20 @@ export default function MedicineDetailPage() {
     try {
       setActionLoading(true);
       await action(medicine.id);
+      toast.success(
+        medicine.isActive
+          ? "Medicine deactivated."
+          : "Medicine activated.",
+      );
       await loadMedicine();
     } catch (statusError) {
       console.error("Failed to update medicine status:", statusError);
-      setError(
+      const msg =
         statusError instanceof Error
           ? statusError.message
-          : "Unable to update medicine status.",
-      );
+          : "Unable to update medicine status.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setActionLoading(false);
     }

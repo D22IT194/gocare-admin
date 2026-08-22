@@ -14,6 +14,7 @@ import {
 import {
   DialogProvider,
 } from "@/components/providers/dialog-provider";
+import { Toaster } from "sonner";
 
 type AppProvidersProps = {
   children: React.ReactNode;
@@ -40,6 +41,13 @@ export function AppProviders({
       <AuthProvider>
         <DialogProvider>
           {children}
+          <Toaster
+            position="top-right"
+            richColors
+            closeButton
+            expand={false}
+            duration={4000}
+          />
         </DialogProvider>
       </AuthProvider>
     </QueryClientProvider>

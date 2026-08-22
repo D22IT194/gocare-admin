@@ -211,9 +211,12 @@ export const doctorSchema = z.object({
   isSponsored:
     z.boolean().default(false),
 
-  isActive:
-    z.boolean().default(true),
-});
+      isActive:
+      z.boolean().default(true),
+
+    publishedAt:
+      z.string().trim().optional().or(z.literal('')),
+  });
 
 // ============================================================
 // FORM VALUES

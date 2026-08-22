@@ -12,6 +12,7 @@ import {
   deleteEquipmentCategory,
   getEquipmentCategories,
 } from '../services/equipment-category-service';
+import { toast } from 'sonner';
 
 import type {
   EquipmentCategory,
@@ -290,10 +291,12 @@ export function useEquipmentCategories() {
             await deactivateEquipmentCategory(
               category.id,
             );
+            toast.success("Category deactivated.");
           } else {
             await activateEquipmentCategory(
               category.id,
             );
+            toast.success("Category activated.");
           }
 
           await loadCategories();
@@ -303,11 +306,12 @@ export function useEquipmentCategories() {
             error,
           );
 
-          setError(
+          const msg =
             error instanceof Error
               ? error.message
-              : 'Unable to update medical equipment category status.',
-          );
+              : 'Unable to update medical equipment category status.';
+          setError(msg);
+          toast.error(msg);
         } finally {
           setActionLoadingId(
             null,

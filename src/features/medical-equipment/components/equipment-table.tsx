@@ -13,9 +13,7 @@ import type {
   MedicalEquipment,
 } from '../types/medical-equipment';
 
-import {
-  EquipmentStatusBadge,
-} from './equipment-status-badge';
+import { PublicationStatusBadge } from '@/components/common/publication-status-badge';
 
 import { StatusActionButton } from '@/components/common/status-action-button';
 
@@ -221,10 +219,9 @@ export function EquipmentTable({
                     {/* ================================================== */}
 
                     <td className="px-5 py-4">
-                      <EquipmentStatusBadge
-                        isActive={
-                          item.isActive
-                        }
+                      <PublicationStatusBadge
+                        isActive={item.isActive}
+                        publishedAt={(item as unknown as Record<string, unknown>)?.publishedAt as string}
                       />
                     </td>
 

@@ -42,6 +42,9 @@ export default function BlogsPage() {
     sponsored,
     setSponsored,
 
+    status,
+    setStatus,
+
     deletingId,
 
     refresh,
@@ -180,6 +183,7 @@ export default function BlogsPage() {
         <BlogFilters
           search={search}
           category={category}
+          status={status}
           featured={featured}
           sponsored={sponsored}
           onSearchChange={
@@ -187,6 +191,9 @@ export default function BlogsPage() {
           }
           onCategoryChange={
             setCategory
+          }
+          onStatusChange={
+            setStatus
           }
           onFeaturedChange={
             setFeatured

@@ -17,11 +17,8 @@ import type {
   EmergencyContact,
 } from "../types/emergency";
 
-import {
-  EmergencyStatusBadge,
-} from "./emergency-status-badge";
-
 import { StatusActionButton } from "@/components/common/status-action-button";
+import { PublicationStatusBadge } from "@/components/common/publication-status-badge";
 
 type Props = {
   contacts: EmergencyContact[];
@@ -211,10 +208,9 @@ export function EmergencyTable({
                     {/* STATUS */}
 
                     <td className="px-5 py-4">
-                      <EmergencyStatusBadge
-                        active={
-                          contact.isActive
-                        }
+                      <PublicationStatusBadge
+                        isActive={contact.isActive}
+                        publishedAt={(contact as unknown as Record<string, unknown>)?.publishedAt as string}
                       />
                     </td>
 

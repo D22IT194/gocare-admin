@@ -80,7 +80,12 @@ export function DoctorCard({
             </p>
 
             <div className="mt-1.5 flex flex-wrap gap-1.5">
-              <DoctorStatusBadge active={doctor.isActive} />
+              <DoctorStatusBadge
+                active={doctor.isActive}
+                publishedAt={
+                  (doctor as unknown as Record<string, unknown>)?.publishedAt as string
+                }
+              />
               <DoctorVerificationBadge verified={doctor.isVerified} />
 
               {doctor.isFeatured && (

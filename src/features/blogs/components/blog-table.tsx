@@ -11,6 +11,7 @@ import { TableSkeleton } from '@/components/common/skeleton';
 import type { Blog } from '../types/blog';
 
 import { BlogStatusBadge } from './blog-status-badge';
+import { PublicationStatusBadge } from '@/components/common/publication-status-badge';
 
 type Props = {
   blogs: Blog[];
@@ -157,14 +158,19 @@ export function BlogTable({
                 {/* STATUS */}
 
                 <td className="px-5 py-4">
-                  <BlogStatusBadge
-                    featured={
-                      blog.isFeatured
-                    }
-                    sponsored={
-                      blog.isSponsored
-                    }
-                  />
+                  <div className="flex flex-col gap-1">
+                    <PublicationStatusBadge
+                      publishedAt={blog.publishedAt}
+                    />
+                    <BlogStatusBadge
+                      featured={
+                        blog.isFeatured
+                      }
+                      sponsored={
+                        blog.isSponsored
+                      }
+                    />
+                  </div>
                 </td>
 
                 {/* ACTIONS */}

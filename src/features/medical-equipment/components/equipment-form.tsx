@@ -19,6 +19,8 @@ import { getActiveEquipmentCategories } from "../services/equipment-category-ser
 import type { EquipmentCategory } from "../types/equipment-category";
 import { StringListInput } from "./string-list-input";
 import { EquipmentImageUpload } from "./equipment-image-upload";
+import { PublishingSection } from "@/components/common/publishing-section";
+import { toDateTimeLocalString } from "@/components/common/publish-date-picker";
 
 type Props = {
   mode: "create" | "edit";
@@ -42,6 +44,7 @@ const DEFAULT_VALUES: MedicalEquipmentFormValues = {
   isFeatured: false,
   isSponsored: false,
   isActive: true,
+  publishedAt: toDateTimeLocalString(new Date()),
 };
 
 export function EquipmentForm({
@@ -74,6 +77,9 @@ export function EquipmentForm({
         isFeatured: initialData.isFeatured ?? false,
         isSponsored: initialData.isSponsored ?? false,
         isActive: initialData.isActive ?? true,
+        publishedAt: toDateTimeLocalString(
+          initialData.publishedAt || (initialData as unknown as Record<string, unknown>).createdAt as string,
+        ),
       });
     }
 
@@ -248,12 +254,12 @@ export function EquipmentForm({
 
 <div className="mt-5">
   <Field label="Description" required error={errors.description}>
-    <textarea 
-      value={values.description} 
-      onChange={(event) => updateField("description", event.target.value)} 
-      rows={4} 
-      placeholder="Describe this medical equipment..." 
-      className={`${inputClass(Boolean(errors.description))} resize-y py-3 min-h-[7.5rem] max-h-[11.5rem] w-full`} 
+    <textarea
+      value={values.description}
+      onChange={(event) => updateField("description", event.target.value)}
+      rows={4}
+      placeholder="Describe this medical equipment..."
+      className={`${inputClass(Boolean(errors.description))} resize-y py-3 min-h-[7.5rem] max-h-[11.5rem] w-full`}
     />
   </Field>
 </div>
@@ -376,35 +382,23 @@ export function EquipmentForm({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <SectionHeader
-          title="Visibility & status"
-          description="Control how this equipment appears in GoCare."
-        />
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <ToggleCard
-            title="Active"
-            description="Users can see this equipment."
-            checked={values.isActive}
-            onChange={(checked) => updateField("isActive", checked)}
-            disabled={submitting}
-          />
-          <ToggleCard
-            title="Featured"
-            description="Highlight this equipment."
-            checked={values.isFeatured}
-            onChange={(checked) => updateField("isFeatured", checked)}
-            disabled={submitting}
-          />
-          <ToggleCard
-            title="Sponsored"
-            description="Mark this as sponsored."
-            checked={values.isSponsored}
-            onChange={(checked) => updateField("isSponsored", checked)}
-            disabled={submitting}
-          />
-        </div>
-      </section>
+      {/* PUBLISHING & VISIBILITY */}
+
+      <PublishingSection
+        publishedAt={values.publishedAt}
+        isActive={values.isActive}
+        isFeatured={values.isFeatured}
+        isSponsored={values.isSponsored}
+        onPublishedAtChange={(val) => updateField("publishedAt", val)}
+        onActiveChange={(active) => updateField("isActive", active)}
+        onFeaturedChange={(feat) => updateField("isFeatured", feat)}
+        onSponsoredChange={(spon) => updateField("isSponsored", spon)}
+        showFeatured
+        showSponsored
+        title="Equipment Publishing & Scheduling"
+        description="Choose whether to publish this medical equipment immediately, schedule for a future release date & time, or save as draft."
+        error={errors.publishedAt}
+      />
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <button

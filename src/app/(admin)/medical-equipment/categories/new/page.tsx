@@ -12,6 +12,7 @@ import {
 } from 'next/navigation';
 
 import { useDialog } from '@/components/providers/dialog-provider';
+import { toast } from 'sonner';
 
 import {
   EquipmentCategoryForm,
@@ -37,18 +38,22 @@ export default function NewMedicalEquipmentCategoryPage() {
         values,
       );
 
+      toast.success('Equipment category created successfully.');
+
       router.push(
         '/medical-equipment/categories',
       );
 
       router.refresh();
     } catch (error) {
+      const msg =
+        error instanceof Error
+          ? error.message
+          : 'Unable to create category.';
+      toast.error(msg);
       await alert({
         title: 'Unable to create category',
-        description:
-          error instanceof Error
-            ? error.message
-            : 'Unable to create category.',
+        description: msg,
         variant: 'danger',
       });
     }

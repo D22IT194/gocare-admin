@@ -493,6 +493,16 @@ export async function PATCH(
           : null;
     }
 
+    if (
+      updates.publishedAt !==
+      undefined
+    ) {
+      normalizedUpdates.publishedAt =
+        updates.publishedAt
+          ? new Date(updates.publishedAt)
+          : null;
+    }
+
     // ----------------------------------------------------------
     // UPDATE
     // ----------------------------------------------------------

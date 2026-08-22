@@ -454,6 +454,19 @@ export async function PATCH(
       }
     }
 
+    if (
+      'publishedAt' in body
+    ) {
+      body.publishedAt =
+        body.publishedAt
+          ? new Date(
+              String(
+                body.publishedAt,
+              ),
+            )
+          : null;
+    }
+
     // ========================================================
     // UPDATE
     // ========================================================

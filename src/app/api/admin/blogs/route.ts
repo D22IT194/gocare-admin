@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { requireSuperAdmin } from '@/lib/api/admin-auth';
 import { adminDb } from '@/lib/firebase/admin';
 import { serializeFirestoreData } from '@/lib/firebase/serialize-firestore';
+import { publishAutoNotification } from '@/lib/notifications/publish-auto-notification';
 
 // ============================================================
 // CONSTANTS
@@ -149,6 +150,9 @@ export async function GET(request: NextRequest) {
     const sponsored =
       searchParams.get('sponsored');
 
+    const status =
+      searchParams.get('status')?.trim().toLowerCase() ?? '';
+
     // ----------------------------------------------------------
     // GET BLOGS
     // ----------------------------------------------------------
@@ -249,6 +253,26 @@ export async function GET(request: NextRequest) {
         (blog) =>
           blog.isSponsored === true,
       );
+    }
+
+    // ----------------------------------------------------------
+    // STATUS FILTER (PUBLISHED, SCHEDULED, DRAFT)
+    // ----------------------------------------------------------
+
+    if (status === 'published') {
+      blogs = blogs.filter((blog) => {
+        if (blog.isActive === false) return false;
+        if (!blog.publishedAt) return true;
+        return new Date(String(blog.publishedAt)).getTime() <= Date.now();
+      });
+    } else if (status === 'scheduled') {
+      blogs = blogs.filter((blog) => {
+        if (blog.isActive === false) return false;
+        if (!blog.publishedAt) return false;
+        return new Date(String(blog.publishedAt)).getTime() > Date.now();
+      });
+    } else if (status === 'draft') {
+      blogs = blogs.filter((blog) => blog.isActive === false);
     }
 
     // ----------------------------------------------------------
@@ -415,6 +439,27 @@ export async function POST(
           updatedAt:
             new Date(),
         });
+
+    // ----------------------------------------------------------
+    // AUTO NOTIFY APP USERS
+    // ----------------------------------------------------------
+
+    void publishAutoNotification({
+      title: `New Health Blog: ${blog.title}`,
+      message: blog.description || 'Check out the latest health article on GoCare.',
+      type: 'blog',
+      targetId: docRef.id,
+      imageUrl: blog.imageUrl || (blog.imageUrls?.[0] ?? null),
+      attachment: {
+        type: 'blog',
+        id: docRef.id,
+        title: blog.title,
+        subtitle: blog.category,
+        imageUrl: blog.imageUrl || (blog.imageUrls?.[0] ?? null),
+        actionText: 'Read Article',
+      },
+      isActive: true,
+    });
 
     // ----------------------------------------------------------
     // RESPONSE

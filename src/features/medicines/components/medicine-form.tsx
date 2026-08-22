@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { ArrowLeft, ExternalLink, Link as LinkIcon, Loader2, Save } from "lucide-react";
+import { toast } from "sonner";
 
 import { useRouter } from "next/navigation";
 
@@ -18,6 +19,8 @@ import {
 import type { Medicine } from "../types/medicine";
 
 import { EquipmentImageUpload } from "@/features/medical-equipment/components/equipment-image-upload";
+import { PublishingSection } from "@/components/common/publishing-section";
+import { toDateTimeLocalString } from "@/components/common/publish-date-picker";
 
 import { createMedicine, updateMedicine } from "../services/medicine-service";
 
@@ -81,6 +84,10 @@ export function MedicineForm({ medicine }: MedicineFormProps) {
       affiliateUrl: medicine?.affiliateUrl ?? "",
 
       affiliateLabel: medicine?.affiliateLabel ?? "",
+      publishedAt: toDateTimeLocalString(
+        (medicine as unknown as Record<string, unknown>)?.publishedAt as string ||
+          (medicine as unknown as Record<string, unknown>)?.createdAt as string,
+      ),
     },
   });
 
@@ -93,21 +100,21 @@ export function MedicineForm({ medicine }: MedicineFormProps) {
 
       if (isEdit && medicine) {
         await updateMedicine(medicine.id, values);
-
+        toast.success("Medicine updated successfully.");
         router.push(`/medicines/${medicine.id}`);
       } else {
         const response = await createMedicine(values);
-
+        toast.success("Medicine created successfully.");
         router.push(`/medicines/${response.data.id}`);
       }
 
       router.refresh();
     } catch (error) {
       console.error("Failed to save medicine:", error);
-
-      setError(
-        error instanceof Error ? error.message : "Unable to save medicine.",
-      );
+      const msg =
+        error instanceof Error ? error.message : "Unable to save medicine.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -276,30 +283,33 @@ export function MedicineForm({ medicine }: MedicineFormProps) {
         </div>
       </section>
 
-      {/* SETTINGS */}
+      {/* SETTINGS / PUBLISHING */}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <SectionHeader
-          title="Content settings"
-          description="Control how this medicine appears in the application."
-        />
-
-        <div className="mt-6 space-y-4">
-          <Toggle
-            label="Active"
-            description="Show this medicine in the application."
-            checked={watch("isActive")}
-            onChange={(value) => setValue("isActive", value)}
-          />
-
-          <Toggle
-            label="Featured medicine"
-            description="Highlight this medicine in featured sections."
-            checked={watch("isFeatured")}
-            onChange={(value) => setValue("isFeatured", value)}
-          />
-        </div>
-      </section>
+      <PublishingSection
+        publishedAt={watch("publishedAt")}
+        isActive={watch("isActive")}
+        isFeatured={watch("isFeatured")}
+        onPublishedAtChange={(val) =>
+          setValue("publishedAt", val, {
+            shouldDirty: true,
+            shouldValidate: true,
+          })
+        }
+        onActiveChange={(active) =>
+          setValue("isActive", active, {
+            shouldDirty: true,
+          })
+        }
+        onFeaturedChange={(feat) =>
+          setValue("isFeatured", feat, {
+            shouldDirty: true,
+          })
+        }
+        showFeatured
+        title="Medicine Publishing & Scheduling"
+        description="Choose whether to publish this medicine immediately, schedule for a future release date & time, or save as draft."
+        error={errors.publishedAt?.message}
+      />
 
       {/* AFFILIATE */}
 

@@ -129,6 +129,9 @@ export const medicalEquipmentSchema =
 
     isActive:
       z.boolean().default(true),
+
+    publishedAt:
+      z.string().trim().optional().or(z.literal('')),
   });
 
 // ============================================================

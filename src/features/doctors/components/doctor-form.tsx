@@ -48,6 +48,8 @@ import type {
 } from '@/features/healthcare-facilities/types/healthcare-facility';
 
 import { DoctorImageUpload } from './doctor-image-upload';
+import { PublishingSection } from '@/components/common/publishing-section';
+import { toDateTimeLocalString } from '@/components/common/publish-date-picker';
 
 // ============================================================
 // PROPS
@@ -111,6 +113,8 @@ const defaultValues: DoctorFormValues = {
   isSponsored: false,
 
   isActive: true,
+
+  publishedAt: toDateTimeLocalString(new Date()),
 };
 
 // ============================================================
@@ -335,6 +339,11 @@ export function DoctorForm({
         isActive:
           initialData.isActive ??
           true,
+
+        publishedAt: toDateTimeLocalString(
+          ((initialData as unknown as Record<string, unknown>)?.publishedAt as string) ||
+            ((initialData as unknown as Record<string, unknown>)?.createdAt as string),
+        ),
       };
     }, [
       initialData,
@@ -1017,189 +1026,48 @@ export function DoctorForm({
       </FormSection>
 
       {/* ==================================================== */}
-      {/* PROMOTION / VISIBILITY */}
+      {/* PUBLISHING & VISIBILITY */}
       {/* ==================================================== */}
 
-      <FormSection
-        icon={
-          <Star
-            size={20}
-          />
+      <PublishingSection
+        publishedAt={watch('publishedAt')}
+        isActive={watch('isActive')}
+        isFeatured={watch('isFeatured')}
+        isSponsored={watch('isSponsored')}
+        isVerified={watch('isVerified')}
+        onPublishedAtChange={(val) =>
+          setValue('publishedAt', val, {
+            shouldDirty: true,
+            shouldValidate: true,
+          })
         }
-        title="Promotion & Visibility"
-        description="Control how the doctor is promoted and displayed."
-      >
-
-        {/* FEATURED */}
-
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 transition hover:bg-slate-50">
-
-          <input
-            type="checkbox"
-            checked={
-              isFeatured ?? false
-            }
-            onChange={(event) =>
-              setValue(
-                'isFeatured',
-                event.target.checked,
-                {
-                  shouldDirty: true,
-                },
-              )
-            }
-            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-          />
-
-          <div>
-
-            <p className="text-sm font-semibold text-slate-800">
-              Featured Doctor
-            </p>
-
-            <p className="mt-1 text-xs text-slate-500">
-              Give this doctor higher visibility
-              in featured doctor sections.
-            </p>
-
-          </div>
-
-        </label>
-
-        {/* SPONSORED */}
-
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/40 p-4 transition hover:bg-amber-50">
-
-          <input
-            type="checkbox"
-            checked={
-              isSponsored ?? false
-            }
-            onChange={(event) =>
-              setValue(
-                'isSponsored',
-                event.target.checked,
-                {
-                  shouldDirty: true,
-                },
-              )
-            }
-            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500"
-          />
-
-          <div>
-
-            <p className="text-sm font-semibold text-slate-800">
-              Sponsored Doctor
-            </p>
-
-            <p className="mt-1 text-xs text-slate-500">
-              Mark this doctor as sponsored
-              promotional content.
-            </p>
-
-          </div>
-
-        </label>
-
-      </FormSection>
-
-      {/* ==================================================== */}
-      {/* TRUST / STATUS */}
-      {/* ==================================================== */}
-
-      <FormSection
-        icon={
-          <ShieldCheck
-            size={20}
-          />
+        onActiveChange={(active) =>
+          setValue('isActive', active, {
+            shouldDirty: true,
+          })
         }
-        title="Trust & Status"
-        description="Manage verification and visibility status."
-      >
-
-        {/* VERIFIED */}
-
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 transition hover:bg-slate-50">
-
-          <input
-            type="checkbox"
-            checked={
-              isVerified ?? false
-            }
-            onChange={(event) =>
-              setValue(
-                'isVerified',
-                event.target.checked,
-                {
-                  shouldDirty: true,
-                },
-              )
-            }
-            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-          />
-
-          <div>
-
-            <div className="flex items-center gap-2">
-
-              <p className="text-sm font-semibold text-slate-800">
-                Verified Doctor
-              </p>
-
-              <BadgeCheck
-                size={16}
-                className="text-blue-600"
-              />
-
-            </div>
-
-            <p className="mt-1 text-xs text-slate-500">
-              Indicates that the doctor has been
-              verified by GoCare administrators.
-            </p>
-
-          </div>
-
-        </label>
-
-        {/* ACTIVE */}
-
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 transition hover:bg-slate-50">
-
-          <input
-            type="checkbox"
-            checked={
-              isActive ?? true
-            }
-            onChange={(event) =>
-              setValue(
-                'isActive',
-                event.target.checked,
-                {
-                  shouldDirty: true,
-                },
-              )
-            }
-            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-green-600 focus:ring-green-500"
-          />
-
-          <div>
-
-            <p className="text-sm font-semibold text-slate-800">
-              Active
-            </p>
-
-            <p className="mt-1 text-xs text-slate-500">
-              Active doctors can be displayed
-              to users in the GoCare application.
-            </p>
-
-          </div>
-
-        </label>
-
-      </FormSection>
+        onFeaturedChange={(feat) =>
+          setValue('isFeatured', feat, {
+            shouldDirty: true,
+          })
+        }
+        onSponsoredChange={(spon) =>
+          setValue('isSponsored', spon, {
+            shouldDirty: true,
+          })
+        }
+        onVerifiedChange={(veri) =>
+          setValue('isVerified', veri, {
+            shouldDirty: true,
+          })
+        }
+        showFeatured
+        showSponsored
+        showVerified
+        title="Doctor Publishing & Directory Status"
+        description="Choose whether to publish this doctor immediately, schedule a future publication date & time, or save as draft."
+        error={errors.publishedAt?.message}
+      />
 
       {/* ==================================================== */}
       {/* SUBMIT */}

@@ -13,6 +13,7 @@ type CategoryTableProps = {
   categories: MedicineCategory[];
   search: string;
   onSearchChange: (value: string) => void;
+  onRefresh?: () => void;
   loading?: boolean;
 };
 
@@ -20,6 +21,7 @@ export function CategoryTable({
   categories,
   search,
   onSearchChange,
+  onRefresh,
   loading = false,
 }: CategoryTableProps) {
   // ✅ FIXED: Hook is now inside the React component!
@@ -45,7 +47,7 @@ export function CategoryTable({
     try {
       await updateMedicineCategoryStatus(category.id, nextStatus);
 
-      // Successfully clears cache and fetches fresh list data
+      onRefresh?.();
       await queryClient.invalidateQueries({
         queryKey: ["medicine-categories"],
       });
@@ -73,6 +75,7 @@ export function CategoryTable({
 
     try {
       await deleteMedicineCategory(category.id);
+      onRefresh?.();
       await queryClient.invalidateQueries({
         queryKey: ["medicine-categories"],
       });

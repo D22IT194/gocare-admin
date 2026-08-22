@@ -2,40 +2,17 @@
 
 type Props = {
   search: string;
-
   categoryId: string;
-
-  active:
-    | ""
-    | "true"
-    | "false";
-
+  active: string;
   featured: boolean;
-
   categories: Array<{
     id: string;
     name: string;
   }>;
-
-  onSearchChange: (
-    value: string,
-  ) => void;
-
-  onCategoryChange: (
-    value: string,
-  ) => void;
-
-  onActiveChange: (
-    value:
-      | ""
-      | "true"
-      | "false",
-  ) => void;
-
-  onFeaturedChange: (
-    value: boolean,
-  ) => void;
-
+  onSearchChange: (value: string) => void;
+  onCategoryChange: (value: string) => void;
+  onActiveChange: (value: string) => void;
+  onFeaturedChange: (value: boolean) => void;
   onClear: () => void;
 };
 
@@ -118,33 +95,22 @@ export function FirstAidFilters({
 
         <div>
           <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Status
+            Publication Status
           </label>
 
           <select
             value={active}
             onChange={(event) =>
-              onActiveChange(
-                event.target
-                  .value as
-                  | ""
-                  | "true"
-                  | "false",
-              )
+              onActiveChange(event.target.value)
             }
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500"
           >
-            <option value="">
-              All
-            </option>
-
-            <option value="true">
-              Active
-            </option>
-
-            <option value="false">
-              Inactive
-            </option>
+            <option value="">All statuses</option>
+            <option value="published">Published (Live)</option>
+            <option value="scheduled">Scheduled (Future)</option>
+            <option value="draft">Draft (Unpublished)</option>
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
           </select>
         </div>
 

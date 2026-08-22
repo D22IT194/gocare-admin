@@ -5,6 +5,7 @@ import { requireSuperAdmin } from "@/lib/api/admin-auth";
 import { adminDb } from "@/lib/firebase/admin";
 
 import { serializeFirestoreData } from "@/lib/firebase/serialize-firestore";
+import { publishAutoNotification } from "@/lib/notifications/publish-auto-notification";
 
 const PAGE_SIZE = 20;
 
@@ -135,9 +136,21 @@ export async function GET(
         },
       );
 
-    /* ============================================================
-     * LOCAL SEARCH
-     * ============================================================ */
+    if (active === "published") {
+      medicines = medicines.filter((med) => {
+        if (med.isActive === false) return false;
+        if (!med.publishedAt) return true;
+        return new Date(String(med.publishedAt)).getTime() <= Date.now();
+      });
+    } else if (active === "scheduled") {
+      medicines = medicines.filter((med) => {
+        if (med.isActive === false) return false;
+        if (!med.publishedAt) return false;
+        return new Date(String(med.publishedAt)).getTime() > Date.now();
+      });
+    } else if (active === "draft") {
+      medicines = medicines.filter((med) => med.isActive === false);
+    }
 
     if (search) {
       medicines =
@@ -344,11 +357,33 @@ export async function POST(request: NextRequest) {
 
       viewCount: 0,
 
-      createdAt: new Date(),
+      publishedAt: body.publishedAt ? new Date(body.publishedAt) : new Date(),
+      createdAt: body.publishedAt ? new Date(body.publishedAt) : new Date(),
       updatedAt: new Date(),
     };
 
     const document = await adminDb.collection("medicines").add(medicineData);
+
+    // ----------------------------------------------------------
+    // AUTO NOTIFY APP USERS
+    // ----------------------------------------------------------
+
+    void publishAutoNotification({
+      title: `New Medicine Added: ${body.name}`,
+      message: `${body.name} (${body.genericName}) is now available in the GoCare medicine catalog.`,
+      type: 'medicine',
+      targetId: document.id,
+      imageUrl: body.imageUrl || null,
+      attachment: {
+        type: 'medicine',
+        id: document.id,
+        title: body.name,
+        subtitle: body.genericName,
+        imageUrl: body.imageUrl || null,
+        actionText: 'View Medicine',
+      },
+      isActive: true,
+    });
 
     return NextResponse.json(
       {

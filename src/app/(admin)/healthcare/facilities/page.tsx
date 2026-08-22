@@ -22,6 +22,9 @@ import {
 import {
   FacilityDeleteDialog,
 } from '@/features/healthcare-facilities/components/facility-delete-dialog';
+import {
+  FacilityEmptyState,
+} from '@/features/healthcare-facilities/components/facility-empty-state';
 
 import {
   FacilityErrorState,

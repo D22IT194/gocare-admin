@@ -121,7 +121,7 @@ export function EmergencyFilters({
           )}
         </select>
 
-        {/* ACTIVE */}
+        {/* ACTIVE / STATUS */}
 
         <select
           value={active}
@@ -132,17 +132,12 @@ export function EmergencyFilters({
           }
           className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
         >
-          <option value="">
-            All status
-          </option>
-
-          <option value="true">
-            Active
-          </option>
-
-          <option value="false">
-            Inactive
-          </option>
+          <option value="">All statuses</option>
+          <option value="published">Published (Live)</option>
+          <option value="scheduled">Scheduled (Future)</option>
+          <option value="draft">Draft (Unpublished)</option>
+          <option value="true">Active</option>
+          <option value="false">Inactive</option>
         </select>
 
         {/* FEATURED */}

@@ -31,6 +31,8 @@ import type {
   BlogVideo,
 } from "../types/blog";
 import { BlogMultiImageUpload } from "./blog-multi-image-upload";
+import { PublishingSection } from "@/components/common/publishing-section";
+import { toDateTimeLocalString } from "@/components/common/publish-date-picker";
 
 type Props = {
   mode: "create" | "edit";
@@ -76,7 +78,7 @@ function buildDefaultValues(blog?: Blog): BlogFormValues {
     videos,
     authorName: blog?.authorName ?? "",
     authorRole: blog?.authorRole ?? "",
-    publishedAt: toDateInput(blog?.publishedAt),
+    publishedAt: toDateTimeLocalString(blog?.publishedAt),
     content: blog?.content ?? "",
     tags: blog?.tags ?? [],
     doctorRecommendations: blog?.doctorRecommendations ?? [],
@@ -429,16 +431,13 @@ export function BlogForm({
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <SectionHeader title="Author & publishing" description="Who wrote it and when it goes live." />
+        <SectionHeader title="Author details" description="Author name and credentials." />
         <div className="mt-6 grid gap-5 md:grid-cols-2">
           <Field label="Author name" required error={errors.authorName?.message}>
             <input {...register("authorName")} className={fieldClass} />
           </Field>
           <Field label="Author role" required error={errors.authorRole?.message}>
             <input {...register("authorRole")} placeholder="e.g. Health Expert" className={fieldClass} />
-          </Field>
-          <Field label="Published date" required error={errors.publishedAt?.message}>
-            <input type="date" {...register("publishedAt")} className={fieldClass} />
           </Field>
         </div>
       </section>
@@ -786,25 +785,26 @@ export function BlogForm({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5 shadow-sm sm:p-6">
-        <h2 className="text-base font-semibold text-slate-900">Visibility</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
-            <input type="checkbox" {...register("isFeatured")} className="mt-0.5 h-4 w-4" />
-            <span>
-              <span className="block text-sm font-semibold">Featured</span>
-              <span className="text-xs text-slate-500">Show in featured sections.</span>
-            </span>
-          </label>
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
-            <input type="checkbox" {...register("isSponsored")} className="mt-0.5 h-4 w-4" />
-            <span>
-              <span className="block text-sm font-semibold">Sponsored</span>
-              <span className="text-xs text-slate-500">Mark as a sponsored article.</span>
-            </span>
-          </label>
-        </div>
-      </section>
+      <PublishingSection
+        publishedAt={watch("publishedAt")}
+        onPublishedAtChange={(val) =>
+          setValue("publishedAt", val, {
+            shouldDirty: true,
+            shouldValidate: true,
+          })
+        }
+        isActive={true}
+        onActiveChange={() => {}}
+        isFeatured={watch("isFeatured")}
+        onFeaturedChange={(f) => setValue("isFeatured", f, { shouldDirty: true })}
+        isSponsored={watch("isSponsored")}
+        onSponsoredChange={(s) => setValue("isSponsored", s, { shouldDirty: true })}
+        showFeatured
+        showSponsored
+        title="Article Publishing & Scheduling"
+        description="Choose whether to publish this health article immediately, schedule for a future release date & time, or save as draft."
+        error={errors.publishedAt?.message}
+      />
 
       <div className="sticky bottom-4 z-20 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">
         <button

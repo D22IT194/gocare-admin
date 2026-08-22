@@ -92,6 +92,7 @@ export default function MedicineCategoriesPage() {
           categories={filteredCategories}
           search={search}
           onSearchChange={setSearch}
+          onRefresh={refresh}
           loading={loading}
         />
       </div>

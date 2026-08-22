@@ -40,6 +40,8 @@ import {
 import {
   useFacilityTypes,
 } from '../hooks/use-facility-types';
+import { PublishingSection } from '@/components/common/publishing-section';
+import { toDateTimeLocalString } from '@/components/common/publish-date-picker';
 
 import {
   healthcareFacilitySchema,
@@ -119,6 +121,8 @@ const defaultValues:
     isEmergencyAvailable: false,
 
     isOpen24Hours: false,
+
+    publishedAt: toDateTimeLocalString(new Date()),
   };
 
 // ============================================================
@@ -272,6 +276,11 @@ export function FacilityForm({
 
       isOpen24Hours:
         facility.isOpen24Hours,
+
+      publishedAt: toDateTimeLocalString(
+        (facility as unknown as Record<string, unknown>)?.publishedAt as string ||
+          (facility as unknown as Record<string, unknown>)?.createdAt as string,
+      ),
     });
   }, [
     mode,
@@ -396,7 +405,11 @@ export function FacilityForm({
 
             isOpen24Hours:
               values.isOpen24Hours,
-          };
+
+            publishedAt:
+              values.publishedAt ||
+              undefined,
+          } as HealthcareFacilityInput;
 
         let result:
           HealthcareFacility;
@@ -1001,190 +1014,85 @@ export function FacilityForm({
       </section>
 
       {/* ==================================================== */}
-      {/* VISIBILITY & PROMOTION */}
+      {/* OPERATIONAL CAPABILITIES */}
       {/* ==================================================== */}
 
       <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-
         <div className="border-b border-slate-100 px-5 py-4">
-
           <h2 className="font-semibold text-slate-900">
-            Visibility & Promotion
+            Emergency & Working Hours
           </h2>
-
           <p className="mt-1 text-xs text-slate-500">
-            Control how the facility appears in GoCare.
+            Special operational capabilities for this facility.
           </p>
-
         </div>
 
         <div className="grid gap-3 p-5 md:grid-cols-2">
-
-          <ToggleField
-            label="Active"
-            description="Facility is visible to users."
-            icon={
-              <CheckCircle2
-                size={18}
-              />
-            }
-            checked={
-              watch(
-                'isActive',
-              )
-            }
-            onChange={(
-              value,
-            ) =>
-              setValue(
-                'isActive',
-                value,
-                {
-                  shouldDirty:
-                    true,
-                },
-              )
-            }
-          />
-
-          <ToggleField
-            label="Verified"
-            description="Show the verified facility badge."
-            icon={
-              <ShieldCheck
-                size={18}
-              />
-            }
-            checked={
-              watch(
-                'isVerified',
-              )
-            }
-            onChange={(
-              value,
-            ) =>
-              setValue(
-                'isVerified',
-                value,
-                {
-                  shouldDirty:
-                    true,
-                },
-              )
-            }
-          />
-
-          <ToggleField
-            label="Featured"
-            description="Prioritize the facility in featured sections."
-            icon={
-              <Building2
-                size={18}
-              />
-            }
-            checked={
-              watch(
-                'isFeatured',
-              )
-            }
-            onChange={(
-              value,
-            ) =>
-              setValue(
-                'isFeatured',
-                value,
-                {
-                  shouldDirty:
-                    true,
-                },
-              )
-            }
-          />
-
-          <ToggleField
-            label="Sponsored"
-            description="Mark this facility as a sponsored listing."
-            icon={
-              <Globe
-                size={18}
-              />
-            }
-            checked={
-              watch(
-                'isSponsored',
-              )
-            }
-            onChange={(
-              value,
-            ) =>
-              setValue(
-                'isSponsored',
-                value,
-                {
-                  shouldDirty:
-                    true,
-                },
-              )
-            }
-          />
-
           <ToggleField
             label="Emergency Available"
             description="Facility provides emergency services."
-            icon={
-              <Clock3
-                size={18}
-              />
-            }
-            checked={
-              watch(
-                'isEmergencyAvailable',
-              )
-            }
-            onChange={(
-              value,
-            ) =>
-              setValue(
-                'isEmergencyAvailable',
-                value,
-                {
-                  shouldDirty:
-                    true,
-                },
-              )
+            icon={<Clock3 size={18} />}
+            checked={watch('isEmergencyAvailable')}
+            onChange={(value) =>
+              setValue('isEmergencyAvailable', value, { shouldDirty: true })
             }
           />
 
           <ToggleField
             label="Open 24 Hours"
-            description="Facility operates 24 hours."
-            icon={
-              <Clock3
-                size={18}
-              />
-            }
-            checked={
-              watch(
-                'isOpen24Hours',
-              )
-            }
-            onChange={(
-              value,
-            ) =>
-              setValue(
-                'isOpen24Hours',
-                value,
-                {
-                  shouldDirty:
-                    true,
-                },
-              )
+            description="Facility operates 24 hours round the clock."
+            icon={<Clock3 size={18} />}
+            checked={watch('isOpen24Hours')}
+            onChange={(value) =>
+              setValue('isOpen24Hours', value, { shouldDirty: true })
             }
           />
-
         </div>
-
       </section>
+
+      {/* ==================================================== */}
+      {/* PUBLISHING & VISIBILITY */}
+      {/* ==================================================== */}
+
+      <PublishingSection
+        publishedAt={watch('publishedAt')}
+        isActive={watch('isActive')}
+        isFeatured={watch('isFeatured')}
+        isSponsored={watch('isSponsored')}
+        isVerified={watch('isVerified')}
+        onPublishedAtChange={(val) =>
+          setValue('publishedAt', val, {
+            shouldDirty: true,
+            shouldValidate: true,
+          })
+        }
+        onActiveChange={(active) =>
+          setValue('isActive', active, {
+            shouldDirty: true,
+          })
+        }
+        onFeaturedChange={(feat) =>
+          setValue('isFeatured', feat, {
+            shouldDirty: true,
+          })
+        }
+        onSponsoredChange={(spon) =>
+          setValue('isSponsored', spon, {
+            shouldDirty: true,
+          })
+        }
+        onVerifiedChange={(veri) =>
+          setValue('isVerified', veri, {
+            shouldDirty: true,
+          })
+        }
+        showFeatured
+        showSponsored
+        showVerified
+        title="Facility Publishing & Scheduling"
+        description="Choose whether to publish this healthcare facility immediately, schedule a future publication date & time, or save as draft."
+        error={errors.publishedAt?.message}
+      />
 
       {/* ==================================================== */}
       {/* ACTIONS */}

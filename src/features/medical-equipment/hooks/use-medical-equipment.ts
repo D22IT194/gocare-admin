@@ -107,7 +107,7 @@ export function useMedicalEquipment() {
   const [
     active,
     setActiveState,
-  ] = useState<boolean | undefined>(
+  ] = useState<boolean | string | undefined>(
     undefined,
   );
 
@@ -359,6 +359,7 @@ export function useMedicalEquipment() {
       (
         value:
           | boolean
+          | string
           | undefined,
       ) => {
         setActiveState(value);

@@ -16,6 +16,7 @@ import {
 import {
   serializeFirestoreData,
 } from '@/lib/firebase/serialize-firestore';
+import { publishAutoNotification } from '@/lib/notifications/publish-auto-notification';
 
 // ============================================================
 // CONSTANTS
@@ -466,10 +467,25 @@ export async function GET(
     }
 
     // ----------------------------------------------------------
-    // ACTIVE FILTER
+    // ACTIVE / STATUS FILTER (PUBLISHED, SCHEDULED, DRAFT)
     // ----------------------------------------------------------
 
-    if (
+    const activeRaw = searchParams.get('active')?.trim().toLowerCase() ?? '';
+    if (activeRaw === 'published') {
+      equipment = equipment.filter((item) => {
+        if (item.isActive === false) return false;
+        if (!item.publishedAt) return true;
+        return new Date(String(item.publishedAt)).getTime() <= Date.now();
+      });
+    } else if (activeRaw === 'scheduled') {
+      equipment = equipment.filter((item) => {
+        if (item.isActive === false) return false;
+        if (!item.publishedAt) return false;
+        return new Date(String(item.publishedAt)).getTime() > Date.now();
+      });
+    } else if (activeRaw === 'draft') {
+      equipment = equipment.filter((item) => item.isActive === false);
+    } else if (
       active !==
       undefined
     ) {
@@ -822,12 +838,38 @@ export async function POST(
           viewCount:
             0,
 
-          createdAt:
-            now,
+          publishedAt: equipment.publishedAt
+            ? new Date(equipment.publishedAt)
+            : now,
+
+          createdAt: equipment.publishedAt
+            ? new Date(equipment.publishedAt)
+            : now,
 
           updatedAt:
             now,
         });
+
+    // ----------------------------------------------------------
+    // AUTO NOTIFY APP USERS
+    // ----------------------------------------------------------
+
+    void publishAutoNotification({
+      title: `New Medical Equipment: ${equipment.name}`,
+      message: `${equipment.name} is now available in our medical equipment guide.`,
+      type: 'medicalEquipment',
+      targetId: docRef.id,
+      imageUrl: equipment.imageUrl || null,
+      attachment: {
+        type: 'medical_equipment',
+        id: docRef.id,
+        title: equipment.name,
+        subtitle: equipment.category,
+        imageUrl: equipment.imageUrl || null,
+        actionText: 'View Equipment',
+      },
+      isActive: true,
+    });
 
     // ----------------------------------------------------------
     // RESPONSE DATA

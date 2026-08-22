@@ -38,6 +38,9 @@ export function useBlogs() {
   const [sponsored, setSponsored] =
     useState(false);
 
+  const [status, setStatus] =
+    useState('');
+
   // ==========================================================
   // LOAD
   // ==========================================================
@@ -54,6 +57,7 @@ export function useBlogs() {
             category,
             featured,
             sponsored,
+            status,
           });
 
         setBlogs(
@@ -78,6 +82,7 @@ export function useBlogs() {
       category,
       featured,
       sponsored,
+      status,
     ]);
 
   // ==========================================================
@@ -133,6 +138,9 @@ export function useBlogs() {
 
     sponsored,
     setSponsored,
+
+    status,
+    setStatus,
 
     deletingId,
 

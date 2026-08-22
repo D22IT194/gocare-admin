@@ -7,7 +7,9 @@ import { toast } from "sonner";
 
 import { useDialog } from "@/components/providers/dialog-provider";
 import { EmergencyTable } from "@/features/emergency/components/emergency-table";
+import { EmergencyFilters } from "@/features/emergency/components/emergency-filters";
 import { useEmergency } from "@/features/emergency/hooks/use-emergency";
+import { useEmergencyCategories } from "@/features/emergency/categories/hooks/use-emergency-categories";
 import {
   activateEmergency,
   deactivateEmergency,
@@ -18,8 +20,32 @@ import type { EmergencyContact } from "@/features/emergency/types/emergency";
 export default function EmergencyPage() {
   const router = useRouter();
   const { alert, confirm } = useDialog();
-  const { contacts, loading, reload } = useEmergency();
+
+  const [search, setSearch] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [active, setActive] = useState("");
+  const [featured, setFeatured] = useState("");
+  const [available24x7, setAvailable24x7] = useState("");
+
+  const { categories } = useEmergencyCategories();
+
+  const { contacts, loading, reload } = useEmergency({
+    search: search.trim() || undefined,
+    categoryId: categoryId || undefined,
+    active: (active as any) || undefined,
+    featured: featured === "" ? undefined : featured === "true",
+    available24x7: available24x7 === "" ? undefined : available24x7 === "true",
+  });
+
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+
+  const clearFilters = () => {
+    setSearch("");
+    setCategoryId("");
+    setActive("");
+    setFeatured("");
+    setAvailable24x7("");
+  };
 
   async function handleToggleStatus(emergency: EmergencyContact) {
     try {
@@ -27,19 +53,23 @@ export default function EmergencyPage() {
 
       if (emergency.isActive) {
         await deactivateEmergency(emergency.id);
+        toast.success("Emergency contact deactivated.");
       } else {
         await activateEmergency(emergency.id);
+        toast.success("Emergency contact activated.");
       }
 
       await reload();
     } catch (error) {
       console.error("Failed to update emergency status:", error);
+      const msg =
+        error instanceof Error
+          ? error.message
+          : "Unable to update emergency contact.";
+      toast.error(msg);
       await alert({
         title: "Unable to update contact",
-        description:
-          error instanceof Error
-            ? error.message
-            : "Unable to update emergency contact.",
+        description: msg,
         variant: "danger",
       });
     } finally {
@@ -110,6 +140,24 @@ export default function EmergencyPage() {
               Add contact
             </button>
           </div>
+        </div>
+
+        {/* FILTERS */}
+        <div className="mb-6">
+          <EmergencyFilters
+            search={search}
+            categoryId={categoryId}
+            active={active}
+            featured={featured}
+            available24x7={available24x7}
+            categories={categories ?? []}
+            onSearchChange={setSearch}
+            onCategoryChange={setCategoryId}
+            onActiveChange={setActive}
+            onFeaturedChange={setFeatured}
+            onAvailable24x7Change={setAvailable24x7}
+            onClear={clearFilters}
+          />
         </div>
 
         <EmergencyTable

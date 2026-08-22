@@ -9,6 +9,11 @@ import { ArrowLeft, Loader2, Save } from "lucide-react";
 
 import { useDialog } from "@/components/providers/dialog-provider";
 import { EquipmentImageUpload } from "@/features/medical-equipment/components/equipment-image-upload";
+import {
+  toDateTimeLocalString,
+} from "@/components/common/publish-date-picker";
+import { PublishingSection } from "@/components/common/publishing-section";
+import { toast } from "sonner";
 
 import { emergencyContactSchema } from "../schemas/emergency-schema";
 import type { EmergencyContactFormValues } from "../schemas/emergency-schema";
@@ -109,19 +114,23 @@ export function EmergencyForm({
     try {
       if (emergency) {
         await updateEmergency(emergency.id, data);
+        toast.success("Emergency contact updated successfully.");
       } else {
         await createEmergency(data);
+        toast.success("Emergency contact created successfully.");
       }
       router.push("/emergency");
       router.refresh();
     } catch (error) {
       console.error("Failed to save emergency contact:", error);
+      const msg =
+        error instanceof Error
+          ? error.message
+          : "Unable to save emergency contact.";
+      toast.error(msg);
       await alert({
         title: "Unable to save contact",
-        description:
-          error instanceof Error
-            ? error.message
-            : "Unable to save emergency contact.",
+        description: msg,
         variant: "danger",
       });
     }
@@ -291,11 +300,11 @@ export function EmergencyForm({
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <SectionHeader
-          title="Settings"
-          description="How this contact appears in the GoCare app."
+          title="Availability & Priority"
+          description="Helpline operational hours and display order."
         />
 
-        <div className="mt-6">
+        <div className="mt-6 space-y-4">
           <Field label="Priority" error={errors.priority?.message}>
             <input
               type="number"
@@ -307,26 +316,42 @@ export function EmergencyForm({
               Lower numbers appear first.
             </p>
           </Field>
-        </div>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
           <ToggleCard
             title="Available 24×7"
-            description="Always available to call."
+            description="Emergency helpline is always available to call round the clock."
             registration={register("available24x7")}
-          />
-          <ToggleCard
-            title="Featured"
-            description="Show prominently in the app."
-            registration={register("isFeatured")}
-          />
-          <ToggleCard
-            title="Active"
-            description="Users can see and call this contact."
-            registration={register("isActive")}
           />
         </div>
       </section>
+
+      {/* PUBLISHING & VISIBILITY */}
+
+      <PublishingSection
+        publishedAt={watch("publishedAt")}
+        isActive={watch("isActive")}
+        isFeatured={watch("isFeatured")}
+        onPublishedAtChange={(val) =>
+          setValue("publishedAt", val, {
+            shouldDirty: true,
+            shouldValidate: true,
+          })
+        }
+        onActiveChange={(active) =>
+          setValue("isActive", active, {
+            shouldDirty: true,
+          })
+        }
+        onFeaturedChange={(feat) =>
+          setValue("isFeatured", feat, {
+            shouldDirty: true,
+          })
+        }
+        showFeatured
+        title="Emergency Contact Publishing & Release"
+        description="Choose whether to publish this emergency helpline immediately, schedule a future release date & time, or save as draft."
+        error={errors.publishedAt?.message}
+      />
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <button
@@ -371,6 +396,10 @@ function defaultFromEmergency(
     isFeatured: emergency?.isFeatured ?? false,
     isActive: emergency?.isActive ?? true,
     priority: emergency?.priority ?? 0,
+    publishedAt: toDateTimeLocalString(
+      (emergency as unknown as Record<string, unknown>)?.publishedAt as string ||
+        (emergency as unknown as Record<string, unknown>)?.createdAt as string,
+    ),
   };
 }
 

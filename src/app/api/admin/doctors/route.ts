@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { requireSuperAdmin } from '@/lib/api/admin-auth';
-
 import { adminDb } from '@/lib/firebase/admin';
+import { publishAutoNotification } from '@/lib/notifications/publish-auto-notification';
 
 import { syncDoctorFacilityAssignments } from '@/lib/firebase/doctor-facility-links';
 
@@ -385,6 +385,26 @@ export async function GET(
       );
 
     // ========================================================
+    // STATUS FILTER (PUBLISHED, SCHEDULED, DRAFT)
+    // ========================================================
+
+    if (activeParam === 'published') {
+      doctors = doctors.filter((doc) => {
+        if (doc.isActive === false) return false;
+        if (!doc.publishedAt) return true;
+        return new Date(String(doc.publishedAt)).getTime() <= Date.now();
+      });
+    } else if (activeParam === 'scheduled') {
+      doctors = doctors.filter((doc) => {
+        if (doc.isActive === false) return false;
+        if (!doc.publishedAt) return false;
+        return new Date(String(doc.publishedAt)).getTime() > Date.now();
+      });
+    } else if (activeParam === 'draft') {
+      doctors = doctors.filter((doc) => doc.isActive === false);
+    }
+
+    // ========================================================
     // SEARCH
     // ========================================================
 
@@ -699,8 +719,13 @@ export async function POST(
             )
           : [],
 
-      createdAt:
-        new Date(),
+      publishedAt: body.publishedAt
+        ? new Date(body.publishedAt)
+        : new Date(),
+
+      createdAt: body.publishedAt
+        ? new Date(body.publishedAt)
+        : new Date(),
 
       updatedAt:
         new Date(),
@@ -714,6 +739,27 @@ export async function POST(
       await adminDb
         .collection('doctors')
         .add(doctorData);
+
+    // ----------------------------------------------------------
+    // AUTO NOTIFY APP USERS
+    // ----------------------------------------------------------
+
+    void publishAutoNotification({
+      title: `New Doctor Added: ${body.name}`,
+      message: `${body.name} (${body.specialityName}) is now available for consultation on GoCare.`,
+      type: 'doctor',
+      targetId: docRef.id,
+      imageUrl: body.profileImageUrl || null,
+      attachment: {
+        type: 'doctor',
+        id: docRef.id,
+        title: body.name,
+        subtitle: body.specialityName,
+        imageUrl: body.profileImageUrl || null,
+        actionText: 'View Doctor',
+      },
+      isActive: true,
+    });
 
     // ========================================================
     // RETURN

@@ -16,7 +16,7 @@ type Props = {
 
   category: string;
 
-  active: boolean | undefined;
+  active: boolean | string | undefined;
 
   featured: boolean;
 
@@ -33,7 +33,7 @@ type Props = {
   ) => void;
 
   onActiveChange: (
-    value: boolean | undefined,
+    value: boolean | string | undefined,
   ) => void;
 
   onFeaturedChange: (
@@ -188,40 +188,35 @@ export function EquipmentFilters({
         </select>
 
         {/* ================================================== */}
-        {/* ACTIVE */}
+        {/* STATUS */}
         {/* ================================================== */}
 
         <select
           value={
-            safeActive === undefined
+            active === undefined
               ? ''
-              : String(safeActive)
+              : String(active)
           }
           onChange={(event) => {
             const value =
               event.target.value;
 
-            onActiveChange(
-              value === ''
-                ? undefined
-                : value === 'true',
-            );
+            if (value === '') {
+              onActiveChange(undefined);
+            } else if (value === 'true' || value === 'false') {
+              onActiveChange(value === 'true');
+            } else {
+              onActiveChange(value);
+            }
           }}
           className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         >
-
-          <option value="">
-            All status
-          </option>
-
-          <option value="true">
-            Active
-          </option>
-
-          <option value="false">
-            Inactive
-          </option>
-
+          <option value="">All statuses</option>
+          <option value="published">Published (Live)</option>
+          <option value="scheduled">Scheduled (Future)</option>
+          <option value="draft">Draft (Unpublished)</option>
+          <option value="true">Active</option>
+          <option value="false">Inactive</option>
         </select>
 
         {/* ================================================== */}

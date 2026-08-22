@@ -13,6 +13,7 @@ import Link from "next/link";
 import type { Medicine } from "../types/medicine";
 
 import { StatusActionButton } from "@/components/common/status-action-button";
+import { PublicationStatusBadge } from "@/components/common/publication-status-badge";
 
 type MedicineTableProps = {
   medicines?: Medicine[];
@@ -185,10 +186,9 @@ function MedicineRow({
       {/* STATUS */}
 
       <td className="px-5 py-4">
-        <StatusBadge
-          active={
-            medicine.isActive
-          }
+        <PublicationStatusBadge
+          isActive={medicine.isActive}
+          publishedAt={(medicine as unknown as Record<string, unknown>)?.publishedAt as string}
         />
       </td>
 

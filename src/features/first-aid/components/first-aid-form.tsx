@@ -39,6 +39,9 @@ import type {
 } from "../types/first-aid";
 import { RecommendationEntitySelect } from "./recommendation-entity-select";
 import { VideoFileUpload } from "./video-file-upload";
+import { toast } from "sonner";
+import { PublishingSection } from "@/components/common/publishing-section";
+import { toDateTimeLocalString } from "@/components/common/publish-date-picker";
 
 type Props = {
   firstAid?: FirstAid;
@@ -80,6 +83,7 @@ const defaultValues: FirstAidFormValues = {
   products: [],
   isActive: true,
   isFeatured: false,
+  publishedAt: toDateTimeLocalString(new Date()),
 };
 
 export function FirstAidForm({ firstAid }: Props) {
@@ -118,6 +122,9 @@ export function FirstAidForm({ firstAid }: Props) {
       products: firstAid.products ?? [],
       isActive: firstAid.isActive ?? true,
       isFeatured: firstAid.isFeatured ?? false,
+      publishedAt: toDateTimeLocalString(
+        firstAid.publishedAt || (firstAid as unknown as { createdAt?: string }).createdAt,
+      ),
     });
   }, [firstAid]);
 
@@ -322,18 +329,21 @@ export function FirstAidForm({ firstAid }: Props) {
       setSaving(true);
       if (isEdit && firstAid) {
         await updateFirstAid(firstAid.id, result.data);
+        toast.success("First aid guide updated successfully.");
         router.push(`/first-aid/${firstAid.id}`);
       } else {
         await createFirstAid(result.data);
+        toast.success("First aid guide created successfully.");
         router.push("/first-aid");
       }
       router.refresh();
     } catch (error) {
-      setServerError(
+      const msg =
         error instanceof Error
           ? error.message
-          : "Unable to save first aid guide.",
-      );
+          : "Unable to save first aid guide.";
+      setServerError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -1030,48 +1040,19 @@ export function FirstAidForm({ firstAid }: Props) {
         </div>
       </FormSection>
 
-      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5 shadow-sm sm:p-6">
-        <h2 className="text-base font-semibold text-slate-900">Publishing</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Control whether this guide is live and featured.
-        </p>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
-            <input
-              type="checkbox"
-              checked={form.isActive}
-              onChange={(event) => updateField("isActive", event.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300"
-            />
-            <span>
-              <span className="block text-sm font-semibold text-slate-800">
-                Active
-              </span>
-              <span className="mt-0.5 block text-xs text-slate-500">
-                Users can see this guide.
-              </span>
-            </span>
-          </label>
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
-            <input
-              type="checkbox"
-              checked={form.isFeatured}
-              onChange={(event) =>
-                updateField("isFeatured", event.target.checked)
-              }
-              className="mt-0.5 h-4 w-4 rounded border-slate-300"
-            />
-            <span>
-              <span className="block text-sm font-semibold text-slate-800">
-                Featured
-              </span>
-              <span className="mt-0.5 block text-xs text-slate-500">
-                Highlight this guide in featured sections.
-              </span>
-            </span>
-          </label>
-        </div>
-      </section>
+      <PublishingSection
+        publishedAt={form.publishedAt}
+        isActive={form.isActive}
+        isFeatured={form.isFeatured}
+        onPublishedAtChange={(val) => updateField("publishedAt", val)}
+        onActiveChange={(active) => updateField("isActive", active)}
+        onFeaturedChange={(feat) => updateField("isFeatured", feat)}
+        showFeatured
+        disabled={saving}
+        title="First Aid Publishing & Scheduling"
+        description="Choose whether to publish this first aid guide immediately, schedule for a future release, or save as draft."
+        error={errors.publishedAt}
+      />
 
       <div className="sticky bottom-4 z-20 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-4">
         <Link

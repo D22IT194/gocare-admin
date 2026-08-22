@@ -9,3 +9,8 @@ export {
 export {
   adminDb,
 } from './firestore';
+
+export {
+  adminStorage,
+  adminBucket,
+} from './storage';

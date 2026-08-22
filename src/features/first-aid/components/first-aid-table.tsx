@@ -20,6 +20,7 @@ import {
 } from "./first-aid-status-badge";
 
 import { StatusActionButton } from "@/components/common/status-action-button";
+import { PublicationStatusBadge } from "@/components/common/publication-status-badge";
 
 type Props = {
   firstAid: FirstAid[];
@@ -125,10 +126,9 @@ function FirstAidRow({
       {/* STATUS */}
 
       <td className="px-5 py-4">
-        <FirstAidStatusBadge
-          active={
-            firstAid.isActive
-          }
+        <PublicationStatusBadge
+          isActive={firstAid.isActive}
+          publishedAt={firstAid.publishedAt}
         />
       </td>
 

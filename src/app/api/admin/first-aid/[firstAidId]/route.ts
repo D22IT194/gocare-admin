@@ -623,6 +623,15 @@ export async function PATCH(
         );
     }
 
+    if (
+      body.publishedAt !==
+      undefined
+    ) {
+      updates.publishedAt = body.publishedAt
+        ? new Date(body.publishedAt)
+        : null;
+    }
+
     // ========================================================
     // TIMESTAMP
     // ========================================================

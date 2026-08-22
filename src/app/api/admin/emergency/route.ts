@@ -14,6 +14,7 @@ import {
 import {
   serializeFirestoreData,
 } from "@/lib/firebase/serialize-firestore";
+import { publishAutoNotification } from "@/lib/notifications/publish-auto-notification";
 
 const PAGE_SIZE = 20;
 
@@ -150,6 +151,26 @@ export async function GET(
           };
         },
       );
+
+    // ========================================================
+    // STATUS FILTER (PUBLISHED, SCHEDULED, DRAFT)
+    // ========================================================
+
+    if (active === "published") {
+      contacts = contacts.filter((c) => {
+        if (c.isActive === false) return false;
+        if (!c.publishedAt) return true;
+        return new Date(String(c.publishedAt)).getTime() <= Date.now();
+      });
+    } else if (active === "scheduled") {
+      contacts = contacts.filter((c) => {
+        if (c.isActive === false) return false;
+        if (!c.publishedAt) return false;
+        return new Date(String(c.publishedAt)).getTime() > Date.now();
+      });
+    } else if (active === "draft") {
+      contacts = contacts.filter((c) => c.isActive === false);
+    }
 
     // ========================================================
     // SEARCH
@@ -540,11 +561,9 @@ export async function POST(
 
       viewCount: 0,
 
-      createdAt:
-        new Date(),
-
-      updatedAt:
-        new Date(),
+      publishedAt: body.publishedAt ? new Date(body.publishedAt) : new Date(),
+      createdAt: body.publishedAt ? new Date(body.publishedAt) : new Date(),
+      updatedAt: new Date(),
     };
 
     const document =
@@ -555,6 +574,27 @@ export async function POST(
         .add(
           emergencyData,
         );
+
+    // ----------------------------------------------------------
+    // AUTO NOTIFY APP USERS
+    // ----------------------------------------------------------
+
+    void publishAutoNotification({
+      title: `Emergency Contact: ${body.name}`,
+      message: `Emergency service ${body.name} (${body.phoneNumber}) is now active in GoCare.`,
+      type: 'emergency',
+      targetId: document.id,
+      imageUrl: body.imageUrl || null,
+      attachment: {
+        type: 'emergency_contact',
+        id: document.id,
+        title: body.name,
+        subtitle: body.phoneNumber,
+        imageUrl: body.imageUrl || null,
+        actionText: 'View Contact',
+      },
+      isActive: true,
+    });
 
     return NextResponse.json(
       {

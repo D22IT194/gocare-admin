@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { AdminPageSkeleton } from '@/components/common/skeleton';
 
 import {

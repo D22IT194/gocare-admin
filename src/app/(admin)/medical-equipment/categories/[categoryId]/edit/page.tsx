@@ -14,6 +14,7 @@ import {
 
 import { AdminPageSkeleton } from '@/components/common/skeleton';
 import { useDialog } from '@/components/providers/dialog-provider';
+import { toast } from 'sonner';
 
 import {
   EquipmentCategoryForm,
@@ -60,18 +61,22 @@ export default function EditEquipmentCategoryPage() {
         values,
       );
 
+      toast.success('Equipment category updated successfully.');
+
       router.push(
         `/medical-equipment/categories/${categoryId}`,
       );
 
       router.refresh();
     } catch (error) {
+      const msg =
+        error instanceof Error
+          ? error.message
+          : 'Unable to update category.';
+      toast.error(msg);
       await alert({
         title: 'Unable to update category',
-        description:
-          error instanceof Error
-            ? error.message
-            : 'Unable to update category.',
+        description: msg,
         variant: 'danger',
       });
     }

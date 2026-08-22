@@ -18,6 +18,7 @@ import type {
 } from "../types/emergency-category";
 
 import { useDialog } from "@/components/providers/dialog-provider";
+import { toast } from "sonner";
 
 export function useEmergencyCategories() {
   const { alert } = useDialog();
@@ -221,10 +222,12 @@ export function useEmergencyCategories() {
             await deactivateEmergencyCategory(
               category.id,
             );
+            toast.success("Emergency category deactivated.");
           } else {
             await activateEmergencyCategory(
               category.id,
             );
+            toast.success("Emergency category activated.");
           }
 
           await loadCategories();
@@ -234,12 +237,14 @@ export function useEmergencyCategories() {
             error,
           );
 
+          const msg =
+            error instanceof Error
+              ? error.message
+              : "Unable to update emergency category status.";
+          toast.error(msg);
           await alert({
             title: "Unable to update category",
-            description:
-              error instanceof Error
-                ? error.message
-                : "Unable to update emergency category status.",
+            description: msg,
             variant: "danger",
           });
         } finally {

@@ -87,6 +87,12 @@ export const medicineSchema = z.object({
       .max(80, "Button label must be 80 characters or less.")
       .optional()
       .or(z.literal("")),
+
+    publishedAt: z
+      .string()
+      .trim()
+      .optional()
+      .or(z.literal("")),
 });
 
 export type MedicineFormValues =

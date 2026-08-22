@@ -156,6 +156,12 @@ export const healthcareFacilitySchema =
 
     isOpen24Hours: z
       .boolean(),
+
+    publishedAt: z
+      .string()
+      .trim()
+      .optional()
+      .or(z.literal('')),
   });
 
 // ============================================================

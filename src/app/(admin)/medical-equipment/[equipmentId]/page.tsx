@@ -18,6 +18,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminPageSkeleton } from "@/components/common/skeleton";
+import { PublicationStatusBadge } from "@/components/common/publication-status-badge";
 import { getMedicalEquipmentById } from "@/features/medical-equipment/services/medical-equipment-service";
 import type { MedicalEquipment } from "@/features/medical-equipment/types/medical-equipment";
 
@@ -134,7 +135,10 @@ export default function MedicalEquipmentDetailPage() {
 
             <div className="min-w-0 flex-1">
               <div className="mb-3 flex flex-wrap items-center gap-2">
-                <EquipmentStatusBadge isActive={equipment.isActive} />
+                <PublicationStatusBadge
+                  isActive={equipment.isActive}
+                  publishedAt={equipment.publishedAt}
+                />
                 {equipment.isFeatured && (
                   <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
                     Featured

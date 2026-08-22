@@ -116,6 +116,12 @@ export const emergencyContactSchema =
         "Priority cannot be negative.",
       )
       .default(0),
+
+    publishedAt: z
+      .string()
+      .trim()
+      .optional()
+      .or(z.literal("")),
   });
 
 // ============================================================

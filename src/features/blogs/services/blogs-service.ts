@@ -19,6 +19,7 @@ export async function getBlogs(
     category?: string;
     featured?: boolean;
     sponsored?: boolean;
+    status?: string;
   },
 ): Promise<BlogListResponse> {
   const searchParams =
@@ -35,6 +36,13 @@ export async function getBlogs(
     searchParams.set(
       'category',
       params.category,
+    );
+  }
+
+  if (params?.status) {
+    searchParams.set(
+      'status',
+      params.status,
     );
   }
 
